@@ -4,12 +4,12 @@
 <meta charset="utf-8" />
 <meta name="referrer" content="no-referrer" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>مترجم الاجتماعات — عربي → إنجليزي</title>
+<title>مترجم الاجتماعات — عربي ↔ إنجليزي</title>
 <style>
   :root{
     --bg:#0e1117; --panel:#161b22; --panel2:#1b2230; --line:#26303d;
     --txt:#e6edf3; --dim:#8b949e; --accent:#2f81f7; --accent2:#1f6feb;
-    --ok:#3fb950; --warn:#d29922; --err:#f85149;
+    --ok:#3fb950; --warn:#d29922; --err:#f85149; --gold:#d29922;
   }
   *{box-sizing:border-box}
   html,body{height:100%}
@@ -36,6 +36,27 @@
   .dot.on{background:var(--ok); box-shadow:0 0 0 4px rgba(63,185,80,.15)}
   .dot.err{background:var(--err)}
   main{max-width:1000px; margin:0 auto; padding:18px 20px 60px}
+
+  /* ===== مفتاح الاتجاه ===== */
+  .dirs{
+    display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-bottom:14px;
+  }
+  .dirbtn{
+    display:flex; flex-direction:column; align-items:center; gap:2px;
+    padding:14px 12px; border-radius:14px; cursor:pointer;
+    background:var(--panel); border:2px solid var(--line); color:var(--txt);
+    font-family:inherit; font-size:16px; line-height:1.35; text-align:center;
+  }
+  .dirbtn .t{font-weight:800; font-size:17px}
+  .dirbtn .s{font-size:13px; color:var(--dim)}
+  .dirbtn:hover{border-color:#3a4655}
+  .dirbtn.active{
+    border-color:var(--accent); background:linear-gradient(180deg,#12233d,#161b22);
+    box-shadow:0 0 0 3px rgba(47,129,247,.15);
+  }
+  .dirbtn.active .s{color:#9cc4f8}
+  .dirbtn.active .t::after{content:" ✓"}
+
   .controls{
     display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;
     background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
@@ -51,40 +72,56 @@
   }
   button.primary.on{background:var(--err); border-color:var(--err)}
   button.ghost{background:transparent}
-  label.field{display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--dim); min-width:230px}
+  .field{display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--dim); flex:1; min-width:240px}
   select{
-    font-family:inherit; font-size:14px; padding:9px 10px; border-radius:10px;
-    background:var(--panel2); color:var(--txt); border:1px solid var(--line); max-width:340px;
+    font-family:inherit; font-size:14px; color:var(--txt); background:var(--panel2);
+    border:1px solid var(--line); border-radius:10px; padding:10px; max-width:100%;
   }
-  .chk{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--txt)}
-  .chk input{width:17px;height:17px; accent-color:var(--accent)}
+  .chk{display:flex; align-items:center; gap:7px; font-size:14px; color:var(--dim); cursor:pointer}
+  .chk input{width:17px;height:17px;accent-color:var(--accent)}
   .warn{
-    margin-top:12px; border:1px solid var(--warn); color:#f0d58c; background:rgba(210,153,34,.09);
-    border-radius:12px; padding:10px 14px; font-size:14px;
+    margin-top:12px; padding:11px 14px; border-radius:10px; font-size:14px;
+    background:rgba(210,153,34,.12); border:1px solid rgba(210,153,34,.45); color:#e8c46a;
   }
   .hidden{display:none !important}
+  .hint{
+    margin-top:12px; padding:11px 14px; border-radius:10px; font-size:14px;
+    background:rgba(47,129,247,.08); border:1px solid rgba(47,129,247,.35); color:#b9d4f7;
+  }
+  .hint b{color:#e6edf3}
+  .hint code{background:#0b1017; border:1px solid var(--line); border-radius:5px; padding:1px 6px; font-size:13px; direction:ltr; display:inline-block}
+
   .live{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px}
-  @media (max-width:760px){ .live{grid-template-columns:1fr} }
-  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-height:150px}
-  .card h3{margin:0 0 8px; font-size:13px; font-weight:600; color:var(--dim); letter-spacing:.2px}
-  .card .body{font-size:21px; line-height:1.5; word-break:break-word}
-  .card.ar .body{direction:rtl}
-  .card.en .body{direction:ltr; text-align:left}
-  .placeholder{color:#4b5563}
-  .log{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
-  .log h3{margin:0 0 10px; font-size:13px; color:var(--dim); font-weight:600}
-  #log{list-style:none; margin:0; padding:0; max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:10px}
-  #log li{border-inline-start:3px solid var(--line); padding-inline-start:10px}
-  #log .ar{direction:rtl; color:var(--dim); font-size:14px}
-  #log .en{direction:ltr; text-align:left; font-size:16px}
+  @media (max-width:760px){ .live{grid-template-columns:1fr} .dirs{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-height:120px}
+  .card h3{margin:0 0 8px; font-size:13px; font-weight:700; color:var(--dim); letter-spacing:.2px}
+  .card .body{font-size:18px; line-height:1.65; word-break:break-word}
+  .card.ar .body{font-size:19px}
+  .card.en .body{direction:ltr; text-align:left; font-size:18px}
+  .placeholder{color:#5b6673}
+
+  .log{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px}
+  .log h3{margin:0 0 8px; font-size:14px; color:var(--dim)}
+  #log{list-style:none; margin:0; padding:0; max-height:320px; overflow:auto}
+  #log li{padding:9px 0; border-bottom:1px dashed var(--line); font-size:15px}
+  #log li:last-child{border-bottom:0}
+  #log .ar{direction:rtl; text-align:right}
+  #log .en{direction:ltr; text-align:left; color:#9cc4f8}
   #log .err{color:var(--err); font-size:13px}
-  details{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
-  summary{cursor:pointer; font-weight:600}
-  details ol{margin:10px 0 0; padding-inline-start:22px; color:#c9d1d9; font-size:15px}
-  details li{margin-bottom:6px}
-  code{background:#0b1017; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:13px; direction:ltr; display:inline-block}
+  #log .tag{
+    display:inline-block; font-size:11px; font-weight:700; color:#0e1117; background:#8b949e;
+    border-radius:999px; padding:1px 8px; margin-inline-end:6px; vertical-align:middle;
+  }
   .small{font-size:13px; color:var(--dim)}
-  #selftest-log{white-space:pre-wrap; direction:ltr; text-align:left; font-size:12px; color:#9be9a8; background:#0b1017; padding:10px; border-radius:10px; margin-top:12px}
+  details{margin-top:14px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
+  summary{cursor:pointer; font-weight:700}
+  details ol, details ul{margin:10px 0 0; padding-inline-start:22px}
+  details li{margin-bottom:7px}
+  code{font-family:ui-monospace,Consolas,monospace}
+  #selftest-log{
+    white-space:pre-wrap; direction:ltr; text-align:left; font-size:12px;
+    background:#0b1017; border:1px solid var(--line); border-radius:10px; padding:12px; margin-top:16px;
+  }
 </style>
 </head>
 <body>
@@ -94,22 +131,37 @@
 </header>
 
 <main>
+  <section class="dirs">
+    <button id="dirAr2En" class="dirbtn active" type="button">
+      <span class="t">عربي → إنجليزي</span>
+      <span class="s">أنا بتكلم · الاجتماع يسمع إنجليزي</span>
+    </button>
+    <button id="dirEn2Ar" class="dirbtn" type="button">
+      <span class="t">إنجليزي → عربي</span>
+      <span class="s">الاجتماع بيتكلم · تشوف وتسمع عربي</span>
+    </button>
+  </section>
+
   <section class="controls">
-    <button id="toggle" class="primary">▶ ابدأ الاستماع</button>
+    <button id="toggle" class="primary">▶ ابدأ — اتكلم عربي</button>
     <button id="mute" class="ghost" title="يوقف الصوت الحالي فورًا">🔇 أوقف الصوت</button>
-    <label class="field">مخرج الصوت (اختار CABLE Input)
+    <label class="field" id="sinkField">مخرج الصوت اللي رايح للاجتماع (اختار CABLE Input)
       <select id="sink"><option value="">مخرج الصوت الافتراضي</option></select>
     </label>
     <button id="refresh" class="ghost">تحديث الأجهزة</button>
+    <label class="field" style="flex:0 0 190px;min-width:170px">صوت الترجمة <span id="volVal" class="small">100%</span>
+      <input type="range" id="vol" min="0" max="100" value="100" style="accent-color:#2f81f7" />
+    </label>
     <label class="chk"><input type="checkbox" id="speak" checked> انطق الترجمة</label>
     <label class="chk"><input type="checkbox" id="keep" checked> يفضل يسمع لوحده</label>
   </section>
 
+  <div id="hint" class="hint"></div>
   <div id="warn" class="warn hidden"></div>
 
   <section class="live">
-    <div class="card ar"><h3>اللي الميك سمعُه (عربي)</h3><div id="heard" class="body placeholder">لسه مفيش كلام…</div></div>
-    <div class="card en"><h3>اللي بيتقال في الاجتماع (إنجليزي)</h3><div id="said" class="body placeholder">…</div></div>
+    <div class="card ar" id="cardA"><h3 id="cardATitle">اللي الميك سمعُه (عربي)</h3><div id="heard" class="body placeholder">لسه مفيش كلام…</div></div>
+    <div class="card en" id="cardB"><h3 id="cardBTitle">اللي الاجتماع سمعه (إنجليزي)</h3><div id="said" class="body placeholder">…</div></div>
   </section>
 
   <section class="log">
@@ -117,16 +169,34 @@
     <ol id="log"><li class="small placeholder">لسه فاضي</li></ol>
   </section>
 
+  <details open>
+    <summary>الميك اللي المتصفح بيسمع منه</summary>
+    <p class="small" id="micNow">لسه مش معروف — دوس «اعرف الميك الحالي».</p>
+    <button id="micCheck" class="ghost">اعرف الميك الحالي</button>
+  </details>
+
   <details>
-    <summary>إزاي تستخدمه (٥ خطوات)</summary>
+    <summary>إزاي تستخدمه — الاتجاه الأول: عربي ← إنجليزي</summary>
     <ol>
       <li>نصّب <b>VB-CABLE</b> مرة واحدة (مجاني) واعمل ريستارت للجهاز.</li>
-      <li>افتح الملف ده في <b>Chrome</b> أو <b>Edge</b> (مش في متصفح تاني) ووافق على الميك.</li>
+      <li>افتح الصفحة دي في <b>Chrome</b> أو <b>Edge</b> (مش في متصفح تاني) ووافق على الميك.</li>
       <li>في الصفحة: من «مخرج الصوت» اختار <code>CABLE Input (VB-Audio Virtual Cable)</code>.</li>
       <li>في Zoom / Teams / Meet: الميكروفون = <code>CABLE Output (VB-Audio Virtual Cable)</code>.</li>
-      <li>اضغط «ابدأ الاستماع» واتكلم عربي عادي. اللي في الاجتماع هيسمعوك إنجليزي.</li>
+      <li>اختار الاتجاه «عربي ← إنجليزي» ودوس «ابدأ» واتكلم عربي عادي. اللي في الاجتماع هيسمعوك إنجليزي.</li>
     </ol>
     <p class="small">نصيحة: خليك واقف على الصفحة وقت الاجتماع، وزر «🔇 أوقف الصوت» لو حصل لخبطة.</p>
+  </details>
+
+  <details>
+    <summary>إزاي تستخدمه — الاتجاه التاني: إنجليزي ← عربي</summary>
+    <ol>
+      <li>لازم صوت الاجتماع يبقى هو <b>ميكروفون ويندوز الافتراضي</b>، عشان المتصفح يسمعه. أسهل طريقة: <b>Stereo Mix</b> (لو موجود في جهازك).</li>
+      <li>في ويندوز: إعدادات الصوت ← التسجيل ← <code>Stereo Mix</code> ← تمكين (Enable) ← «تعيين كجهاز افتراضي» + «جهاز الاتصال الافتراضي».</li>
+      <li>لو مفيش Stereo Mix: استخدم <b>كيبل وهمي تاني</b> (VB-CABLE A+B). خرّج صوت الاجتماع على <code>CABLE-B Input</code>، وفي خصائص <code>CABLE-B Output</code> فعّل «الاستماع إلى هذا الجهاز» على سماعتك، وخلي المتصفح يسمع من <code>CABLE-B Output</code>.</li>
+      <li>في الصفحة: اختار الاتجاه «إنجليزي ← عربي». «مخرج الصوت» سيبه على الافتراضي (= سماعتك) عشان الترجمة تسمعها انت بس.</li>
+      <li>دوس «ابدأ» — هتشوف النص الإنجليزي والترجمة العربية على الشاشة، وتسمع العربي في سماعتك.</li>
+    </ol>
+    <p class="small">ملاحظة: الترجمة العربية بتطلع في سماعتك مش في الميك، فالاجتماع مش هيسمعها.</p>
   </details>
 
   <details>
@@ -141,8 +211,18 @@
 
   <details>
     <summary>تصحيحات الكلمات (اختياري)</summary>
-    <p class="small">لو كلمة بتترجم غلط كل مرة، اكتبها هنا: كل سطر «اللي جت = اللي عايزها». مثال: <code>Mr. = Elsayed</code></p>
+    <p class="small">لو كلمة بتترجم غلط كل مرة، اكتبها هنا: كل سطر «اللي جت = اللي عايزها». مثال: <code>Mr. = Elsayed</code> — وبيشتغل في الاتجاهين، فممكن تضيف <code>Elsayed = السيد</code> كمان.</p>
     <textarea id="fixes" spellcheck="false" style="width:100%;min-height:80px;direction:ltr;text-align:left;background:#0b1017;color:#e6edf3;border:1px solid #26303d;border-radius:10px;padding:10px;font-family:inherit;font-size:14px">Mr. = Elsayed</textarea>
+  </details>
+
+  <details>
+    <summary>حدوده (اقرأها قبل الاجتماع)</summary>
+    <ul class="small">
+      <li>محتاج نت شغال — التعرّف على الكلام والترجمة بيحصلوا أونلاين (مجانًا، من غير حساب).</li>
+      <li>التأخير عادة ثانية إلى ثانيتين لكل جملة.</li>
+      <li>صوت واحد بس بيتسمع في المرة: الاتجاهين مش بيشتغلوا في نفس اللحظة بنفس الميك. بدّل بالزرار وانت بتتكلم/بتسمع.</li>
+      <li>لو الكلام سريع أو فيه ضجة، التعرّف بيغلط. اتكلم في جمل قصيرة.</li>
+    </ul>
   </details>
 </main>
 
@@ -154,25 +234,64 @@
   const params = new URLSearchParams(location.search);
   const SELFTEST = params.has("selftest");
 
+  /* ---------- إعدادات الاتجاهين ---------- */
+  const DIRS = {
+    ar2en: {
+      id: "ar2en",
+      src: "ar", dst: "en",
+      recLang: "ar-EG", recAlt: "ar", ttsLang: "en",
+      tag: "ع→إن",
+      start: "▶ ابدأ — اتكلم عربي",
+      status: "بيسمعك… اتكلم عربي",
+      cardA: {title: "اللي الميك سمعُه (عربي)", dir: "rtl", cls: "ar"},
+      cardB: {title: "اللي الاجتماع سمعه (إنجليزي)", dir: "ltr", cls: "en"},
+      sinkLabel: "مخرج الصوت اللي رايح للاجتماع (اختار CABLE Input)",
+      hint: "مخرج الصوت = <code>CABLE Input</code> · ميك الاجتماع = <code>CABLE Output</code> — كده الاجتماع يسمع الترجمة الإنجليزي.",
+      inputNote: "الميك اللي المتصفح بيسمع منه لازم يكون <b>ميكروفونك</b>."
+    },
+    en2ar: {
+      id: "en2ar",
+      src: "en", dst: "ar",
+      recLang: "en-US", recAlt: "en", ttsLang: "ar",
+      tag: "إن→ع",
+      start: "▶ ابدأ — اسمع الاجتماع",
+      status: "بيسمع الاجتماع…",
+      cardA: {title: "اللي الاجتماع قاله (إنجليزي)", dir: "ltr", cls: "en"},
+      cardB: {title: "الترجمة العربية (على الشاشة وفي سماعتك)", dir: "rtl", cls: "ar"},
+      sinkLabel: "مخرج الصوت العربي (سيبه الافتراضي = سماعتك)",
+      hint: "ميكروفون ويندوز الافتراضي لازم يكون <b>صوت الاجتماع</b> (Stereo Mix أو كيبل تاني) · الترجمة العربية بتطلع في سماعتك بس، مش في الميك.",
+      inputNote: "الميك اللي المتصفح بيسمع منه لازم يكون <b>صوت الاجتماع</b> (Stereo Mix / CABLE-B Output)، مش ميكروفونك."
+    }
+  };
+
   const state = {
+    mode: "ar2en",
     fixes: [],
     geminiKey: "",
     geminiModel: "",
     running: false,
     rec: null,
-    sinkId: "",
+    sinks: {ar2en: "", en2ar: ""},
     speak: true,
     keepListening: true,
     cache: new Map(),
     speakChain: Promise.resolve(),
     currentAudio: null,
-    muted: false
+    muted: false,
+    volume: 1
   };
+  const dir = () => DIRS[state.mode];
 
   const el = {
+    dirAr2En: $("#dirAr2En"), dirEn2Ar: $("#dirEn2Ar"),
     toggle: $("#toggle"), mute: $("#mute"), sink: $("#sink"), refresh: $("#refresh"),
+    sinkField: $("#sinkField"), hint: $("#hint"),
     speak: $("#speak"), keep: $("#keep"), warn: $("#warn"), dot: $("#dot"),
-    statusText: $("#statusText"), heard: $("#heard"), said: $("#said"), log: $("#log")
+    statusText: $("#statusText"), heard: $("#heard"), said: $("#said"),
+    cardA: $("#cardA"), cardB: $("#cardB"),
+    cardATitle: $("#cardATitle"), cardBTitle: $("#cardBTitle"),
+    log: $("#log"), micNow: $("#micNow"), micCheck: $("#micCheck"),
+    vol: $("#vol"), volVal: $("#volVal")
   };
 
   function setStatus(text, kind){
@@ -240,7 +359,7 @@
     if(state.cache.has(key)) return state.cache.get(key);
     const engines = [];
     if(state.geminiKey) engines.push((t, a, b) => translateGemini(t, a, b, state.geminiKey));
-    engines.push(translateGoogle, translateLingva, translateMyMemory);
+    engines.push(translateGoogle, (t, a, b) => translateGoogle(t, a, b), translateLingva, translateMyMemory);
     for(const engine of engines){
       try{
         const out = await engine(text, sl, tl);
@@ -271,11 +390,12 @@
     return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
       encodeURIComponent(lang || "en") + "&q=" + encodeURIComponent(text);
   }
-  function playUrl(url){
+  function playUrl(url, sinkId){
     return new Promise((resolve, reject) => {
       const a = new Audio();
       try{ a.referrerPolicy = "no-referrer"; }catch(e){}
       a.preload = "auto";
+      a.volume = state.volume;
       let done = false;
       const finish = (err) => {
         if(done) return;
@@ -287,7 +407,7 @@
       a.addEventListener("error", () => finish(new Error("audio")), {once:true});
       const start = async () => {
         try{
-          if(a.setSinkId && state.sinkId) await a.setSinkId(state.sinkId);
+          if(a.setSinkId && sinkId) await a.setSinkId(sinkId);
         }catch(e){ /* المخرج مش متاح: يشتغل على الافتراضي */ }
         state.currentAudio = a;
         a.play().catch(() => finish(new Error("play")));
@@ -310,24 +430,24 @@
       }catch(e){ resolve(); }
     });
   }
-  async function speakEnglish(text){
+  async function speakText(text, lang, sinkId){
     if(!state.speak || state.muted) return;
     for(const chunk of chunkText(text, 180)){
       let ok = false;
       for(let attempt = 0; attempt < 3 && !ok; attempt++){
         try{
-          await playUrl(ttsUrl(chunk, "en"));
+          await playUrl(ttsUrl(chunk, lang), sinkId);
           ok = true;
         }catch(e){
           await sleep(250 * (attempt + 1));
         }
       }
-      if(!ok) await speakLocal(chunk, "en");
+      if(!ok) await speakLocal(chunk, lang);
       await sleep(60);
     }
   }
-  function enqueueSpeech(text){
-    state.speakChain = state.speakChain.then(() => speakEnglish(text)).catch(() => {});
+  function enqueueSpeech(text, lang, sinkId){
+    state.speakChain = state.speakChain.then(() => speakText(text, lang, sinkId)).catch(() => {});
     return state.speakChain;
   }
   function stopAudio(){
@@ -338,21 +458,24 @@
   }
 
   /* ---------- واجهة السجل ---------- */
-  function addLog(ar, en, err){
+  function addLog(original, translated, err){
     if(el.log.querySelector(".placeholder")) el.log.innerHTML = "";
     const li = document.createElement("li");
-    const arDiv = document.createElement("div");
-    arDiv.className = "ar"; arDiv.textContent = ar;
-    li.appendChild(arDiv);
-    if(en){
-      const enDiv = document.createElement("div");
-      enDiv.className = "en"; enDiv.textContent = en;
-      li.appendChild(enDiv);
+    const tag = document.createElement("span");
+    tag.className = "tag"; tag.textContent = dir().tag;
+    li.appendChild(tag);
+    const a = document.createElement("div");
+    a.className = dir().cardA.cls; a.dir = dir().cardA.dir; a.textContent = original;
+    li.appendChild(a);
+    if(translated){
+      const b = document.createElement("div");
+      b.className = dir().cardB.cls; b.dir = dir().cardB.dir; b.textContent = translated;
+      li.appendChild(b);
     }
     if(err){
-      const eDiv = document.createElement("div");
-      eDiv.className = "err"; eDiv.textContent = err;
-      li.appendChild(eDiv);
+      const e = document.createElement("div");
+      e.className = "err"; e.textContent = err;
+      li.appendChild(e);
     }
     el.log.appendChild(li);
     el.log.scrollTop = el.log.scrollHeight;
@@ -377,24 +500,29 @@
     return out;
   }
 
-  async function handleFinal(arabic){
-    const text = String(arabic || "").trim();
+  function setCardBText(text, placeholder){
+    el.said.textContent = text;
+    el.said.classList.toggle("placeholder", !!placeholder);
+  }
+
+  async function handleFinal(spoken){
+    const d = dir();
+    const text = String(spoken || "").trim();
     if(text.length < 2) return;
     el.heard.textContent = text;
     el.heard.classList.remove("placeholder");
-    el.said.textContent = "…";
-    el.said.classList.add("placeholder");
-    let english = await translate(text, "ar", "en");
-    if(english) english = applyFixes(english);
-    if(!english){
-      el.said.textContent = "تعذّر الترجمة (النت قطع؟)";
+    setCardBText("…", true);
+    let out = await translate(text, d.src, d.dst);
+    if(out) out = applyFixes(out);
+    if(!out){
+      setCardBText("تعذّر الترجمة (النت قطع؟)", true);
       addLog(text, "", "الترجمة فشلت — جرّب تاني");
       return;
     }
-    el.said.textContent = english;
-    el.said.classList.remove("placeholder");
-    addLog(text, english, "");
-    enqueueSpeech(english);
+    setCardBText(out, false);
+    addLog(text, out, "");
+    const sink = d.id === "ar2en" ? state.sinks.ar2en : state.sinks.en2ar;
+    enqueueSpeech(out, d.ttsLang, sink);
   }
 
   /* ---------- التعرّف على الكلام ---------- */
@@ -404,11 +532,12 @@
   function startRecognition(){
     const SR = getSR();
     if(!SR){
-      warn("المتصفح ده مش بيدعم التعرّف على الكلام. افتح الملف في Google Chrome أو Microsoft Edge.");
+      warn("المتصفح ده مش بيدعم التعرّف على الكلام. افتح الصفحة في Google Chrome أو Microsoft Edge.");
       return;
     }
+    const d = dir();
     const rec = new SR();
-    rec.lang = "ar-EG";
+    rec.lang = d.recLang;
     rec.continuous = true;
     rec.interimResults = true;
     rec.maxAlternatives = 1;
@@ -438,11 +567,11 @@
         return;
       }
       if(code === "language-not-supported"){
-        rec.lang = "ar";
+        rec.lang = dir().recAlt;
         return;
       }
       if(code === "audio-capture"){
-        warn("مفيش ميكروفون متاح للمتصفح. وصّل الميك (أو سماعة الأذن) واختارها من إعدادات الصوت في ويندوز، وبعدين دوس ابدأ تاني.");
+        warn("مفيش ميكروفون متاح للمتصفح. وصّل الميك (أو اختار جهاز التسجيل الافتراضي في ويندوز) وبعدين دوس ابدأ تاني.");
         stopAll();
         return;
       }
@@ -465,7 +594,7 @@
     try{
       rec.start();
       state.rec = rec;
-      setStatus("بيسمع… اتكلم عربي", "on");
+      setStatus(dir().status, "on");
     }catch(e){
       warn("مش قادر أبدأ الميكروفون: " + e.message);
     }
@@ -478,14 +607,14 @@
     state.speak = el.speak.checked;
     state.keepListening = el.keep.checked;
     clearWarn();
-    if(!el.sink.value && !state.sinkId){
+    if(state.mode === "ar2en" && !state.sinks.ar2en){
       warn("لسه مختارتش مخرج الصوت. من غير CABLE Input الصوت هيطلع من سماعاتك مش من الميك في الاجتماع.");
     }
     startRecognition();
   }
   function stopAll(){
     state.running = false;
-    el.toggle.textContent = "▶ ابدأ الاستماع";
+    el.toggle.textContent = dir().start;
     el.toggle.classList.remove("on");
     setStatus("متوقف");
     try{ if(state.rec) state.rec.stop(); }catch(e){}
@@ -498,7 +627,7 @@
     let devices = [];
     try{ devices = await navigator.mediaDevices.enumerateDevices(); }catch(e){ return; }
     const outs = devices.filter(d => d.kind === "audiooutput");
-    const prev = state.sinkId;
+    const prev = state.sinks[state.mode];
     el.sink.innerHTML = '<option value="">مخرج الصوت الافتراضي</option>';
     outs.forEach(d => {
       const o = document.createElement("option");
@@ -507,11 +636,43 @@
       el.sink.appendChild(o);
     });
     let pick = prev;
-    if(!pick){
+    if(!pick && state.mode === "ar2en"){
       const cable = outs.find(d => /cable input/i.test(d.label || ""));
       if(cable) pick = cable.deviceId;
     }
-    if(pick){ el.sink.value = pick; state.sinkId = pick; }
+    el.sink.value = pick || "";
+    state.sinks[state.mode] = pick || "";
+  }
+  async function currentInputLabel(){
+    try{
+      const s = await navigator.mediaDevices.getUserMedia({audio:true});
+      const track = s.getAudioTracks()[0];
+      const id = (track.getSettings && track.getSettings().deviceId) || "";
+      const label = track.label || "";
+      const devices = await navigator.mediaDevices.enumerateDevices();
+      const dev = devices.find(d => d.deviceId === id && d.kind === "audioinput");
+      track.stop();
+      return (dev && dev.label) || label || "ميكروفون غير معروف";
+    }catch(e){
+      return "مش قادر أقرأ الميك (" + (e && e.name ? e.name : "خطأ") + ")";
+    }
+  }
+  async function showCurrentInput(){
+    el.micNow.textContent = "بقرأ…";
+    const label = await currentInputLabel();
+    const d = dir();
+    const looksLoop = /stereo mix|what u hear|cable|loopback|virtual|mix/i.test(label);
+    let verdict;
+    if(state.mode === "en2ar"){
+      verdict = looksLoop
+        ? "✔ ده شكل صوت الاجتماع (loopback). تمام للاتجاه إنجليزي ← عربي."
+        : "⚠ ده شكله ميكروفون عادي. للاتجاه إنجليزي ← عربي لازم تختار Stereo Mix / CABLE-B Output كجهاز تسجيل افتراضي في ويندوز.";
+    }else{
+      verdict = looksLoop
+        ? "⚠ ده شكله loopback مش ميكروفونك. للاتجاه عربي ← إنجليزي لازم المتصفح يسمع من ميكروفونك."
+        : "✔ ده شكله ميكروفونك. تمام للاتجاه عربي ← إنجليزي.";
+    }
+    el.micNow.textContent = "الميك الحالي: " + label + " — " + verdict;
   }
   async function ensureMicPermission(){
     try{
@@ -520,12 +681,54 @@
     }catch(e){ /* المستخدم رفض أو مفيش ميك */ }
   }
 
+  /* ---------- التبديل بين الاتجاهين ---------- */
+  function paintMode(){
+    const d = dir();
+    el.dirAr2En.classList.toggle("active", state.mode === "ar2en");
+    el.dirEn2Ar.classList.toggle("active", state.mode === "en2ar");
+    el.cardATitle.textContent = d.cardA.title;
+    el.cardBTitle.textContent = d.cardB.title;
+    el.cardA.className = "card " + d.cardA.cls;
+    el.cardB.className = "card " + d.cardB.cls;
+    el.heard.dir = d.cardA.dir;
+    el.said.dir = d.cardB.dir;
+    el.sinkField.childNodes[0].nodeValue = d.sinkLabel;
+    el.hint.innerHTML = d.hint + " <span style='display:block;margin-top:6px;color:#8b949e'>" + d.inputNote + "</span>";
+    el.toggle.textContent = state.running ? "■ وقّف" : d.start;
+    el.heard.textContent = "لسه مفيش كلام…";
+    el.heard.classList.add("placeholder");
+    setCardBText("…", true);
+    el.sink.value = state.sinks[state.mode] || "";
+  }
+  function setMode(mode){
+    if(!DIRS[mode] || mode === state.mode) return;
+    const wasRunning = state.running;
+    if(wasRunning) stopAll();
+    state.mode = mode;
+    paintMode();
+    try{ localStorage.setItem("interp.mode", mode); }catch(e){}
+    if(wasRunning){
+      ensureMicPermission().then(() => { listDevices().then(() => startAll()); });
+    }else{
+      listDevices();
+    }
+  }
+  el.dirAr2En.addEventListener("click", () => setMode("ar2en"));
+  el.dirEn2Ar.addEventListener("click", () => setMode("en2ar"));
+
   el.sink.addEventListener("change", () => {
-    state.sinkId = el.sink.value;
-    try{ localStorage.setItem("interp.sink", state.sinkId); }catch(e){}
+    state.sinks[state.mode] = el.sink.value;
+    try{ localStorage.setItem("interp.sink." + state.mode, el.sink.value); }catch(e){}
   });
   el.refresh.addEventListener("click", () => listDevices());
+  el.vol.addEventListener("input", () => {
+    state.volume = Math.max(0, Math.min(1, Number(el.vol.value) / 100));
+    el.volVal.textContent = el.vol.value + "%";
+    try{ localStorage.setItem("interp.vol", String(el.vol.value)); }catch(e){}
+    try{ if(state.currentAudio) state.currentAudio.volume = state.volume; }catch(e){}
+  });
   el.mute.addEventListener("click", () => stopAudio());
+  el.micCheck.addEventListener("click", () => showCurrentInput());
   el.toggle.addEventListener("click", async () => {
     if(state.running){ stopAll(); return; }
     await ensureMicPermission();
@@ -533,21 +736,34 @@
     startAll();
   });
 
-  // اختصار: مسافة = وقف/ابدأ
+  // اختصارات: مسافة = وقف/ابدأ · S = بدّل الاتجاه
   document.addEventListener("keydown", (e) => {
-    if(e.code === "Space" && e.target === document.body){
+    const t = e.target;
+    if(t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT")) return;
+    if(e.code === "Space"){
       e.preventDefault();
       el.toggle.click();
+    } else if(e.key === "s" || e.key === "S"){
+      setMode(state.mode === "ar2en" ? "en2ar" : "ar2en");
     }
   });
 
   (async function boot(){
     try{
-      const saved = localStorage.getItem("interp.sink");
-      if(saved){ state.sinkId = saved; }
+      const savedMode = localStorage.getItem("interp.mode");
+      if(savedMode && DIRS[savedMode]) state.mode = savedMode;
+      state.sinks.ar2en = localStorage.getItem("interp.sink.ar2en") || "";
+      state.sinks.en2ar = localStorage.getItem("interp.sink.en2ar") || "";
+      const savedVol = localStorage.getItem("interp.vol");
+      if(savedVol !== null && el.vol){
+        el.vol.value = savedVol;
+        state.volume = Math.max(0, Math.min(1, Number(savedVol) / 100));
+        el.volVal.textContent = savedVol + "%";
+      }
       const savedFixes = localStorage.getItem("interp.fixes");
       if(savedFixes !== null && document.getElementById("fixes")) document.getElementById("fixes").value = savedFixes;
     }catch(e){}
+    paintMode();
     const keyBox = document.getElementById("gkey");
     if(keyBox){
       try{ const savedKey = localStorage.getItem("interp.gkey"); if(savedKey){ keyBox.value = savedKey; state.geminiKey = savedKey; } }catch(e){}
@@ -587,7 +803,6 @@
       });
     }
     await listDevices();
-    if(state.sinkId) el.sink.value = state.sinkId;
     if(!("setSinkId" in HTMLMediaElement.prototype)){
       warn("المتصفح ده مش بيدعم اختيار مخرج الصوت. استخدم Chrome أو Edge عشان الصوت يوصل للاجتماع.");
     }
@@ -601,50 +816,75 @@
     box.textContent = "running…";
     document.body.appendChild(box);
     const results = [];
-    const samples = [
+    state.speak = false;
+
+    // 1) اتجاه عربي ← إنجليزي
+    const arSamples = [
       "أهلا بيكم، أنا اسمي السيد ومسؤول عن تحليل البيانات",
       "النهاردة هنراجع أرقام الربع الأخير",
       "عندنا مشكلة في التسليم الأسبوع الجاي"
     ];
-    state.speak = false; // ما نشتغلش صوت في الاختبار
-    for(const s of samples){
+    for(const s of arSamples){
       const t0 = performance.now();
       const en = await translate(s, "ar", "en");
-      const url = ttsUrl(chunkText(en || "hello")[0], "en");
-      const tts = await new Promise((resolve) => {
-        const a = new Audio();
-        try{ a.referrerPolicy = "no-referrer"; }catch(e){}
-        a.preload = "metadata";
-        const to = setTimeout(() => resolve({ok:false, reason:"timeout"}), 12000);
-        a.addEventListener("loadedmetadata", () => { clearTimeout(to); resolve({ok:true, duration: Math.round(a.duration*10)/10}); }, {once:true});
-        a.addEventListener("error", () => { clearTimeout(to); resolve({ok:false, reason:"error"}); }, {once:true});
-        a.src = url;
-      });
-      const row = {ar: s, en: en, ms: Math.round(performance.now() - t0), tts: tts};
-      results.push(row);
+      const tts = await probeTts(chunkText(en || "hello")[0], "en");
+      results.push({dir:"ar2en", ar:s, en:en, ms:Math.round(performance.now()-t0), tts:tts});
       addLog(s, en || "(فشلت)", "");
     }
-    // اتجاه عكسي
-    const back = await translate("Thanks everyone, let us start with the quarterly numbers.", "en", "ar");
-    results.push({reverse_en: "Thanks everyone, let us start with the quarterly numbers.", reverse_ar: back});
 
-    // محاكاة حدث تعرّف كلام حقيقي على نفس المسار
-    const fakeEvent = { resultIndex: 0, results: Object.assign([], {length:1}) };
-    fakeEvent.results[0] = Object.assign([{transcript:"شكرا ليكم على الوقت، هبعت الملفات بكرة"}], {isFinal:true, length:1});
+    // 2) الاتجاه العكسي إنجليزي ← عربي (نفس محرك الترجمة، اتجاه معاكس)
+    setMode("en2ar");
+    await new Promise(r => setTimeout(r, 150));
+    results.push({mode_after_switch: state.mode,
+                  cardA: el.cardATitle.textContent, cardB: el.cardBTitle.textContent,
+                  toggle_label: el.toggle.textContent,
+                  hint_has_loopback: /Stereo Mix/.test(el.hint.textContent)});
+    const enSamples = [
+      "Thanks everyone, let us start with the quarterly numbers.",
+      "We have a problem with the delivery next week."
+    ];
+    for(const s of enSamples){
+      const t0 = performance.now();
+      const ar = await translate(s, "en", "ar");
+      const tts = await probeTts(chunkText(ar || "hello")[0], "ar");
+      results.push({dir:"en2ar", en:s, ar:ar, ms:Math.round(performance.now()-t0), tts:tts});
+    }
+
+    // 3) محاكاة حدث تعرّف كلام على نفس المسار (الاتجاه التاني)
     const before = el.log.children.length;
-    let handled = false;
-    const origHandle = handleFinal;
-    // استدعاء المعالج مباشرة كما يستدعيه المتصفح
-    await (async () => {
-      const txt = fakeEvent.results[0][0].transcript;
-      await handleFinal(txt);
-      handled = el.log.children.length > before;
-    })();
-    results.push({mock_recognition_handled: handled});
-    results.push({sink_supported: ("setSinkId" in HTMLMediaElement.prototype)});
+    await handleFinal("I will send the files tomorrow morning.");
+    results.push({mock_en2ar_handled: el.log.children.length > before,
+                  said_card: el.said.textContent.slice(0, 80),
+                  heard_card: el.heard.textContent.slice(0, 80)});
+
+    // 4) رجوع للاتجاه الأول والتأكد إن المحاكاة شغالة عليه
+    setMode("ar2en");
+    await new Promise(r => setTimeout(r, 150));
+    const before2 = el.log.children.length;
+    await handleFinal("هبعت الملفات بكرة الصبح");
+    results.push({mock_ar2en_handled: el.log.children.length > before2,
+                  said_card: el.said.textContent.slice(0, 80),
+                  toggle_label: el.toggle.textContent});
+
+    results.push({sink_supported: ("setSinkId" in HTMLMediaElement.prototype),
+                  sink_options: el.sink.options.length,
+                  sr_supported: !!getSR(),
+                  output_devices: el.sink.options.length - 1});
     box.textContent = JSON.stringify(results, null, 2);
     window.__SELFTEST_DONE = true;
     setStatus("الاختبار الذاتي خلص");
+  }
+
+  function probeTts(text, lang){
+    return new Promise((resolve) => {
+      const a = new Audio();
+      try{ a.referrerPolicy = "no-referrer"; }catch(e){}
+      a.preload = "metadata";
+      const to = setTimeout(() => resolve({ok:false, reason:"timeout"}), 12000);
+      a.addEventListener("loadedmetadata", () => { clearTimeout(to); resolve({ok:true, duration: Math.round(a.duration*10)/10}); }, {once:true});
+      a.addEventListener("error", () => { clearTimeout(to); resolve({ok:false, reason:"error"}); }, {once:true});
+      a.src = ttsUrl(text, lang);
+    });
   }
 })();
 </script>
