@@ -1,0 +1,651 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>مترجم الاجتماعات — عربي → إنجليزي</title>
+<style>
+  :root{
+    --bg:#0e1117; --panel:#161b22; --panel2:#1b2230; --line:#26303d;
+    --txt:#e6edf3; --dim:#8b949e; --accent:#2f81f7; --accent2:#1f6feb;
+    --ok:#3fb950; --warn:#d29922; --err:#f85149;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0; background:var(--bg); color:var(--txt);
+    font-family:"Segoe UI",Tahoma,system-ui,-apple-system,sans-serif;
+    font-size:16px; line-height:1.6;
+  }
+  header{
+    display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+    padding:14px 20px; border-bottom:1px solid var(--line); background:var(--panel);
+    position:sticky; top:0; z-index:5;
+  }
+  .brand{font-weight:700; font-size:18px}
+  .badge{
+    font-size:12px; font-weight:600; color:#0e1117; background:var(--ok);
+    border-radius:999px; padding:2px 9px; margin-inline-start:8px; vertical-align:middle;
+  }
+  .status{
+    margin-inline-start:auto; display:flex; align-items:center; gap:8px;
+    font-size:14px; color:var(--dim);
+  }
+  .dot{width:10px;height:10px;border-radius:50%;background:#555}
+  .dot.on{background:var(--ok); box-shadow:0 0 0 4px rgba(63,185,80,.15)}
+  .dot.err{background:var(--err)}
+  main{max-width:1000px; margin:0 auto; padding:18px 20px 60px}
+  .controls{
+    display:flex; flex-wrap:wrap; gap:12px; align-items:flex-end;
+    background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:16px;
+  }
+  button{
+    font-family:inherit; font-size:15px; cursor:pointer; border-radius:10px;
+    border:1px solid var(--line); background:var(--panel2); color:var(--txt); padding:10px 16px;
+  }
+  button:hover{border-color:#3a4655}
+  button.primary{
+    background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700;
+    font-size:17px; padding:12px 26px; min-width:170px;
+  }
+  button.primary.on{background:var(--err); border-color:var(--err)}
+  button.ghost{background:transparent}
+  label.field{display:flex; flex-direction:column; gap:6px; font-size:13px; color:var(--dim); min-width:230px}
+  select{
+    font-family:inherit; font-size:14px; padding:9px 10px; border-radius:10px;
+    background:var(--panel2); color:var(--txt); border:1px solid var(--line); max-width:340px;
+  }
+  .chk{display:flex; align-items:center; gap:8px; font-size:14px; color:var(--txt)}
+  .chk input{width:17px;height:17px; accent-color:var(--accent)}
+  .warn{
+    margin-top:12px; border:1px solid var(--warn); color:#f0d58c; background:rgba(210,153,34,.09);
+    border-radius:12px; padding:10px 14px; font-size:14px;
+  }
+  .hidden{display:none !important}
+  .live{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-top:16px}
+  @media (max-width:760px){ .live{grid-template-columns:1fr} }
+  .card{background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px 16px; min-height:150px}
+  .card h3{margin:0 0 8px; font-size:13px; font-weight:600; color:var(--dim); letter-spacing:.2px}
+  .card .body{font-size:21px; line-height:1.5; word-break:break-word}
+  .card.ar .body{direction:rtl}
+  .card.en .body{direction:ltr; text-align:left}
+  .placeholder{color:#4b5563}
+  .log{margin-top:16px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
+  .log h3{margin:0 0 10px; font-size:13px; color:var(--dim); font-weight:600}
+  #log{list-style:none; margin:0; padding:0; max-height:300px; overflow:auto; display:flex; flex-direction:column; gap:10px}
+  #log li{border-inline-start:3px solid var(--line); padding-inline-start:10px}
+  #log .ar{direction:rtl; color:var(--dim); font-size:14px}
+  #log .en{direction:ltr; text-align:left; font-size:16px}
+  #log .err{color:var(--err); font-size:13px}
+  details{margin-top:18px; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:12px 16px}
+  summary{cursor:pointer; font-weight:600}
+  details ol{margin:10px 0 0; padding-inline-start:22px; color:#c9d1d9; font-size:15px}
+  details li{margin-bottom:6px}
+  code{background:#0b1017; border:1px solid var(--line); border-radius:6px; padding:1px 6px; font-size:13px; direction:ltr; display:inline-block}
+  .small{font-size:13px; color:var(--dim)}
+  #selftest-log{white-space:pre-wrap; direction:ltr; text-align:left; font-size:12px; color:#9be9a8; background:#0b1017; padding:10px; border-radius:10px; margin-top:12px}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">مترجم الاجتماعات <span class="badge">مجاني بالكامل</span></div>
+  <div class="status"><span id="dot" class="dot"></span><span id="statusText">متوقف</span></div>
+</header>
+
+<main>
+  <section class="controls">
+    <button id="toggle" class="primary">▶ ابدأ الاستماع</button>
+    <button id="mute" class="ghost" title="يوقف الصوت الحالي فورًا">🔇 أوقف الصوت</button>
+    <label class="field">مخرج الصوت (اختار CABLE Input)
+      <select id="sink"><option value="">مخرج الصوت الافتراضي</option></select>
+    </label>
+    <button id="refresh" class="ghost">تحديث الأجهزة</button>
+    <label class="chk"><input type="checkbox" id="speak" checked> انطق الترجمة</label>
+    <label class="chk"><input type="checkbox" id="keep" checked> يفضل يسمع لوحده</label>
+  </section>
+
+  <div id="warn" class="warn hidden"></div>
+
+  <section class="live">
+    <div class="card ar"><h3>اللي الميك سمعُه (عربي)</h3><div id="heard" class="body placeholder">لسه مفيش كلام…</div></div>
+    <div class="card en"><h3>اللي بيتقال في الاجتماع (إنجليزي)</h3><div id="said" class="body placeholder">…</div></div>
+  </section>
+
+  <section class="log">
+    <h3>سجل الكلام</h3>
+    <ol id="log"><li class="small placeholder">لسه فاضي</li></ol>
+  </section>
+
+  <details>
+    <summary>إزاي تستخدمه (٥ خطوات)</summary>
+    <ol>
+      <li>نصّب <b>VB-CABLE</b> مرة واحدة (مجاني) واعمل ريستارت للجهاز.</li>
+      <li>افتح الملف ده في <b>Chrome</b> أو <b>Edge</b> (مش في متصفح تاني) ووافق على الميك.</li>
+      <li>في الصفحة: من «مخرج الصوت» اختار <code>CABLE Input (VB-Audio Virtual Cable)</code>.</li>
+      <li>في Zoom / Teams / Meet: الميكروفون = <code>CABLE Output (VB-Audio Virtual Cable)</code>.</li>
+      <li>اضغط «ابدأ الاستماع» واتكلم عربي عادي. اللي في الاجتماع هيسمعوك إنجليزي.</li>
+    </ol>
+    <p class="small">نصيحة: خليك واقف على الصفحة وقت الاجتماع، وزر «🔇 أوقف الصوت» لو حصل لخبطة.</p>
+  </details>
+
+  <details>
+    <summary>متقدم: مفتاح Gemini مجاني (اختياري — بيحسّن الترجمة)</summary>
+    <p class="small">من غير مفتاح، الترجمة بتشتغل بمحرك جوجل المجاني (من غير أي تسجيل). لو عايز ترجمة أذكى للعامية وأسماء التقنية (زي «أبديت» و«الكول»)، اعمل مفتاح مجاني من <code>aistudio.google.com/apikey</code> والصقه هنا. المفتاح بيتخزن على جهازك بس.</p>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px">
+      <input id="gkey" type="password" placeholder="AIza..." spellcheck="false" style="flex:1;min-width:240px;direction:ltr;text-align:left;background:#0b1017;color:#e6edf3;border:1px solid #26303d;border-radius:10px;padding:10px;font-family:inherit;font-size:14px" />
+      <button id="gtest" class="ghost">اختبر المفتاح</button>
+      <span id="gstatus" class="small"></span>
+    </div>
+  </details>
+
+  <details>
+    <summary>تصحيحات الكلمات (اختياري)</summary>
+    <p class="small">لو كلمة بتترجم غلط كل مرة، اكتبها هنا: كل سطر «اللي جت = اللي عايزها». مثال: <code>Mr. = Elsayed</code></p>
+    <textarea id="fixes" spellcheck="false" style="width:100%;min-height:80px;direction:ltr;text-align:left;background:#0b1017;color:#e6edf3;border:1px solid #26303d;border-radius:10px;padding:10px;font-family:inherit;font-size:14px">Mr. = Elsayed</textarea>
+  </details>
+</main>
+
+<script>
+(function(){
+  "use strict";
+
+  const $ = (s) => document.querySelector(s);
+  const params = new URLSearchParams(location.search);
+  const SELFTEST = params.has("selftest");
+
+  const state = {
+    fixes: [],
+    geminiKey: "",
+    geminiModel: "",
+    running: false,
+    rec: null,
+    sinkId: "",
+    speak: true,
+    keepListening: true,
+    cache: new Map(),
+    speakChain: Promise.resolve(),
+    currentAudio: null,
+    muted: false
+  };
+
+  const el = {
+    toggle: $("#toggle"), mute: $("#mute"), sink: $("#sink"), refresh: $("#refresh"),
+    speak: $("#speak"), keep: $("#keep"), warn: $("#warn"), dot: $("#dot"),
+    statusText: $("#statusText"), heard: $("#heard"), said: $("#said"), log: $("#log")
+  };
+
+  function setStatus(text, kind){
+    el.statusText.textContent = text;
+    el.dot.className = "dot" + (kind ? " " + kind : "");
+  }
+  function warn(msg){
+    el.warn.textContent = msg;
+    el.warn.classList.remove("hidden");
+  }
+  function clearWarn(){ el.warn.classList.add("hidden"); }
+  const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+
+  /* ---------- الترجمة ---------- */
+  async function translateGoogle(text, sl, tl){
+    const u = "https://translate.googleapis.com/translate_a/single?client=gtx&dt=t&sl=" +
+      encodeURIComponent(sl) + "&tl=" + encodeURIComponent(tl) + "&q=" + encodeURIComponent(text);
+    const r = await fetch(u, {cache:"no-store", referrerPolicy:"no-referrer"});
+    if(!r.ok) throw new Error("gtx " + r.status);
+    const j = await r.json();
+    return (j[0] || []).map(seg => (seg && seg[0]) ? seg[0] : "").join("").trim();
+  }
+  async function translateLingva(text, sl, tl){
+    const r = await fetch("https://lingva.ml/api/v1/" + sl + "/" + tl + "/" + encodeURIComponent(text));
+    if(!r.ok) throw new Error("lingva " + r.status);
+    const j = await r.json();
+    return (j.translation || "").trim();
+  }
+  async function translateMyMemory(text, sl, tl){
+    const r = await fetch("https://api.mymemory.translated.net/get?q=" + encodeURIComponent(text) +
+      "&langpair=" + encodeURIComponent(sl + "|" + tl));
+    if(!r.ok) throw new Error("mymemory " + r.status);
+    const j = await r.json();
+    return ((j.responseData && j.responseData.translatedText) || "").trim();
+  }
+  async function translateGemini(text, sl, tl, apiKey){
+    const models = state.geminiModel ? [state.geminiModel] : ["gemini-2.5-flash", "gemini-flash-latest", "gemini-2.5-flash-lite"];
+    const langName = (code) => code === "ar" ? "Egyptian Arabic" : "English";
+    const prompt = "Translate this spoken " + langName(sl) + " into natural, concise spoken " + langName(tl) +
+      " for a business meeting. Keep names and technical terms in English. Output ONLY the translation, no quotes, no notes.\n\n" + text;
+    let lastErr = null;
+    for(const model of models){
+      try{
+        const r = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + model + ":generateContent?key=" + encodeURIComponent(apiKey), {
+          method: "POST",
+          headers: {"Content-Type": "application/json"},
+          body: JSON.stringify({
+            contents: [{role: "user", parts: [{text: prompt}]}],
+            generationConfig: {temperature: 0.2, maxOutputTokens: 400}
+          })
+        });
+        if(!r.ok){ lastErr = new Error("gemini " + r.status); continue; }
+        const j = await r.json();
+        const parts = (j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts) || [];
+        const out = parts.map(p => p.text || "").join("").trim().replace(/^["']|["']$/g, "");
+        if(out){ state.geminiModel = model; return out; }
+        lastErr = new Error("gemini empty");
+      }catch(e){ lastErr = e; }
+    }
+    throw lastErr || new Error("gemini failed");
+  }
+
+  async function translate(text, sl, tl){
+    const key = sl + ">" + tl + ":" + text;
+    if(state.cache.has(key)) return state.cache.get(key);
+    const engines = [];
+    if(state.geminiKey) engines.push((t, a, b) => translateGemini(t, a, b, state.geminiKey));
+    engines.push(translateGoogle, translateLingva, translateMyMemory);
+    for(const engine of engines){
+      try{
+        const out = await engine(text, sl, tl);
+        if(out){ state.cache.set(key, out); return out; }
+      }catch(e){ /* جرّب اللي بعده */ }
+    }
+    return "";
+  }
+
+  /* ---------- الصوت ---------- */
+  function chunkText(text, max){
+    max = max || 180;
+    const words = String(text).split(/\s+/).filter(Boolean);
+    const out = [];
+    let cur = "";
+    for(const w of words){
+      if((cur ? cur + " " + w : w).length > max){
+        if(cur) out.push(cur);
+        cur = w;
+      } else {
+        cur = cur ? cur + " " + w : w;
+      }
+    }
+    if(cur) out.push(cur);
+    return out.length ? out : [String(text).slice(0, max)];
+  }
+  function ttsUrl(text, lang){
+    return "https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=" +
+      encodeURIComponent(lang || "en") + "&q=" + encodeURIComponent(text);
+  }
+  function playUrl(url){
+    return new Promise((resolve, reject) => {
+      const a = new Audio();
+      try{ a.referrerPolicy = "no-referrer"; }catch(e){}
+      a.preload = "auto";
+      let done = false;
+      const finish = (err) => {
+        if(done) return;
+        done = true;
+        state.currentAudio = null;
+        err ? reject(err) : resolve();
+      };
+      a.addEventListener("ended", () => finish(null), {once:true});
+      a.addEventListener("error", () => finish(new Error("audio")), {once:true});
+      const start = async () => {
+        try{
+          if(a.setSinkId && state.sinkId) await a.setSinkId(state.sinkId);
+        }catch(e){ /* المخرج مش متاح: يشتغل على الافتراضي */ }
+        state.currentAudio = a;
+        a.play().catch(() => finish(new Error("play")));
+        // أمان: لو الحدث مش وصل (تاب في الخلفية مثلًا)
+        setTimeout(() => finish(null), 20000);
+      };
+      a.src = url;
+      if(a.readyState >= 2) start(); else a.addEventListener("loadeddata", start, {once:true});
+    });
+  }
+  function speakLocal(text, lang){
+    return new Promise((resolve) => {
+      try{
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = lang === "ar" ? "ar-EG" : "en-US";
+        u.rate = 1;
+        u.onend = resolve; u.onerror = resolve;
+        speechSynthesis.speak(u);
+        setTimeout(resolve, Math.min(20000, 1500 + text.length * 90));
+      }catch(e){ resolve(); }
+    });
+  }
+  async function speakEnglish(text){
+    if(!state.speak || state.muted) return;
+    for(const chunk of chunkText(text, 180)){
+      let ok = false;
+      for(let attempt = 0; attempt < 3 && !ok; attempt++){
+        try{
+          await playUrl(ttsUrl(chunk, "en"));
+          ok = true;
+        }catch(e){
+          await sleep(250 * (attempt + 1));
+        }
+      }
+      if(!ok) await speakLocal(chunk, "en");
+      await sleep(60);
+    }
+  }
+  function enqueueSpeech(text){
+    state.speakChain = state.speakChain.then(() => speakEnglish(text)).catch(() => {});
+    return state.speakChain;
+  }
+  function stopAudio(){
+    state.muted = true;
+    try{ if(state.currentAudio) state.currentAudio.pause(); }catch(e){}
+    try{ speechSynthesis.cancel(); }catch(e){}
+    setTimeout(() => { state.muted = false; }, 400);
+  }
+
+  /* ---------- واجهة السجل ---------- */
+  function addLog(ar, en, err){
+    if(el.log.querySelector(".placeholder")) el.log.innerHTML = "";
+    const li = document.createElement("li");
+    const arDiv = document.createElement("div");
+    arDiv.className = "ar"; arDiv.textContent = ar;
+    li.appendChild(arDiv);
+    if(en){
+      const enDiv = document.createElement("div");
+      enDiv.className = "en"; enDiv.textContent = en;
+      li.appendChild(enDiv);
+    }
+    if(err){
+      const eDiv = document.createElement("div");
+      eDiv.className = "err"; eDiv.textContent = err;
+      li.appendChild(eDiv);
+    }
+    el.log.appendChild(li);
+    el.log.scrollTop = el.log.scrollHeight;
+  }
+
+  /* ---------- المعالجة ---------- */
+  function parseFixes(){
+    const box = document.getElementById("fixes");
+    const raw = box ? box.value : "";
+    state.fixes = raw.split("\n").map(l => l.trim()).filter(Boolean).map(l => {
+      const i = l.indexOf("=");
+      if(i < 0) return null;
+      return [l.slice(0, i).trim(), l.slice(i + 1).trim()];
+    }).filter(x => x && x[0]);
+  }
+  function applyFixes(text){
+    let out = String(text);
+    for(const pair of state.fixes){
+      const from = pair[0].replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      try{ out = out.replace(new RegExp(from, "gi"), pair[1]); }catch(e){}
+    }
+    return out;
+  }
+
+  async function handleFinal(arabic){
+    const text = String(arabic || "").trim();
+    if(text.length < 2) return;
+    el.heard.textContent = text;
+    el.heard.classList.remove("placeholder");
+    el.said.textContent = "…";
+    el.said.classList.add("placeholder");
+    let english = await translate(text, "ar", "en");
+    if(english) english = applyFixes(english);
+    if(!english){
+      el.said.textContent = "تعذّر الترجمة (النت قطع؟)";
+      addLog(text, "", "الترجمة فشلت — جرّب تاني");
+      return;
+    }
+    el.said.textContent = english;
+    el.said.classList.remove("placeholder");
+    addLog(text, english, "");
+    enqueueSpeech(english);
+  }
+
+  /* ---------- التعرّف على الكلام ---------- */
+  function getSR(){
+    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+  }
+  function startRecognition(){
+    const SR = getSR();
+    if(!SR){
+      warn("المتصفح ده مش بيدعم التعرّف على الكلام. افتح الملف في Google Chrome أو Microsoft Edge.");
+      return;
+    }
+    const rec = new SR();
+    rec.lang = "ar-EG";
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+
+    rec.onresult = (ev) => {
+      let interim = "";
+      for(let i = ev.resultIndex; i < ev.results.length; i++){
+        const res = ev.results[i];
+        const txt = (res[0] && res[0].transcript ? res[0].transcript : "").trim();
+        if(res.isFinal){
+          if(txt) handleFinal(txt);
+        } else {
+          interim += txt + " ";
+        }
+      }
+      if(interim.trim()){
+        el.heard.textContent = interim.trim();
+        el.heard.classList.remove("placeholder");
+      }
+    };
+    rec.onerror = (ev) => {
+      const code = ev && ev.error ? ev.error : "unknown";
+      if(code === "no-speech" || code === "aborted") return;
+      if(code === "not-allowed" || code === "service-not-allowed"){
+        warn("لازم تسمح للمتصفح باستخدام الميكروفون (أيقونة القفل في شريط العنوان ← Allow).");
+        stopAll();
+        return;
+      }
+      if(code === "language-not-supported"){
+        rec.lang = "ar";
+        return;
+      }
+      if(code === "audio-capture"){
+        warn("مفيش ميكروفون متاح للمتصفح. وصّل الميك (أو سماعة الأذن) واختارها من إعدادات الصوت في ويندوز، وبعدين دوس ابدأ تاني.");
+        stopAll();
+        return;
+      }
+      if(code === "network"){
+        setStatus("النت وقع — بحاول تاني", "err");
+        return;
+      }
+      setStatus("مشكلة: " + code, "err");
+    };
+    rec.onend = () => {
+      if(state.running && state.keepListening){
+        setTimeout(() => {
+          if(!state.running) return;
+          try{ rec.start(); }catch(e){}
+        }, 300);
+      } else if(state.running){
+        stopAll();
+      }
+    };
+    try{
+      rec.start();
+      state.rec = rec;
+      setStatus("بيسمع… اتكلم عربي", "on");
+    }catch(e){
+      warn("مش قادر أبدأ الميكروفون: " + e.message);
+    }
+  }
+
+  function startAll(){
+    state.running = true;
+    el.toggle.textContent = "■ وقّف";
+    el.toggle.classList.add("on");
+    state.speak = el.speak.checked;
+    state.keepListening = el.keep.checked;
+    clearWarn();
+    if(!el.sink.value && !state.sinkId){
+      warn("لسه مختارتش مخرج الصوت. من غير CABLE Input الصوت هيطلع من سماعاتك مش من الميك في الاجتماع.");
+    }
+    startRecognition();
+  }
+  function stopAll(){
+    state.running = false;
+    el.toggle.textContent = "▶ ابدأ الاستماع";
+    el.toggle.classList.remove("on");
+    setStatus("متوقف");
+    try{ if(state.rec) state.rec.stop(); }catch(e){}
+    state.rec = null;
+  }
+
+  /* ---------- الأجهزة ---------- */
+  async function listDevices(){
+    if(!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) return;
+    let devices = [];
+    try{ devices = await navigator.mediaDevices.enumerateDevices(); }catch(e){ return; }
+    const outs = devices.filter(d => d.kind === "audiooutput");
+    const prev = state.sinkId;
+    el.sink.innerHTML = '<option value="">مخرج الصوت الافتراضي</option>';
+    outs.forEach(d => {
+      const o = document.createElement("option");
+      o.value = d.deviceId;
+      o.textContent = d.label || ("مخرج " + (el.sink.length));
+      el.sink.appendChild(o);
+    });
+    let pick = prev;
+    if(!pick){
+      const cable = outs.find(d => /cable input/i.test(d.label || ""));
+      if(cable) pick = cable.deviceId;
+    }
+    if(pick){ el.sink.value = pick; state.sinkId = pick; }
+  }
+  async function ensureMicPermission(){
+    try{
+      const s = await navigator.mediaDevices.getUserMedia({audio:true});
+      s.getTracks().forEach(t => t.stop());
+    }catch(e){ /* المستخدم رفض أو مفيش ميك */ }
+  }
+
+  el.sink.addEventListener("change", () => {
+    state.sinkId = el.sink.value;
+    try{ localStorage.setItem("interp.sink", state.sinkId); }catch(e){}
+  });
+  el.refresh.addEventListener("click", () => listDevices());
+  el.mute.addEventListener("click", () => stopAudio());
+  el.toggle.addEventListener("click", async () => {
+    if(state.running){ stopAll(); return; }
+    await ensureMicPermission();
+    await listDevices();
+    startAll();
+  });
+
+  // اختصار: مسافة = وقف/ابدأ
+  document.addEventListener("keydown", (e) => {
+    if(e.code === "Space" && e.target === document.body){
+      e.preventDefault();
+      el.toggle.click();
+    }
+  });
+
+  (async function boot(){
+    try{
+      const saved = localStorage.getItem("interp.sink");
+      if(saved){ state.sinkId = saved; }
+      const savedFixes = localStorage.getItem("interp.fixes");
+      if(savedFixes !== null && document.getElementById("fixes")) document.getElementById("fixes").value = savedFixes;
+    }catch(e){}
+    const keyBox = document.getElementById("gkey");
+    if(keyBox){
+      try{ const savedKey = localStorage.getItem("interp.gkey"); if(savedKey){ keyBox.value = savedKey; state.geminiKey = savedKey; } }catch(e){}
+      keyBox.addEventListener("change", () => {
+        state.geminiKey = keyBox.value.trim();
+        state.geminiModel = "";
+        state.cache.clear();
+        try{ localStorage.setItem("interp.gkey", state.geminiKey); }catch(e){}
+        const st = document.getElementById("gstatus");
+        if(st) st.textContent = state.geminiKey ? "اتحفظ ✓" : "شغال بمحرك جوجل المجاني";
+      });
+      const gtest = document.getElementById("gtest");
+      if(gtest) gtest.addEventListener("click", async () => {
+        const st = document.getElementById("gstatus");
+        const k = keyBox.value.trim();
+        if(!k){ if(st) st.textContent = "مفيش مفتاح"; return; }
+        state.geminiKey = k; state.geminiModel = "";
+        if(st) st.textContent = "بختبر…";
+        try{
+          const out = await translateGemini("محتاجين نعمل أبديت للبروجكت بكرة", "ar", "en", k);
+          if(st) st.textContent = "شغال ✓ — " + out;
+          state.cache.clear();
+          try{ localStorage.setItem("interp.gkey", k); }catch(e){}
+        }catch(e){
+          if(st) st.textContent = "المفتاح مش شغال (" + e.message + ") — هيفضل يستخدم محرك جوجل المجاني";
+          state.geminiKey = "";
+        }
+      });
+    }
+
+    const fixBox = document.getElementById("fixes");
+    if(fixBox){
+      parseFixes();
+      fixBox.addEventListener("input", () => {
+        parseFixes();
+        try{ localStorage.setItem("interp.fixes", fixBox.value); }catch(e){}
+      });
+    }
+    await listDevices();
+    if(state.sinkId) el.sink.value = state.sinkId;
+    if(!("setSinkId" in HTMLMediaElement.prototype)){
+      warn("المتصفح ده مش بيدعم اختيار مخرج الصوت. استخدم Chrome أو Edge عشان الصوت يوصل للاجتماع.");
+    }
+    if(SELFTEST) runSelfTest();
+  })();
+
+  /* ---------- اختبار ذاتي (للتطوير) ---------- */
+  async function runSelfTest(){
+    const box = document.createElement("pre");
+    box.id = "selftest-log";
+    box.textContent = "running…";
+    document.body.appendChild(box);
+    const results = [];
+    const samples = [
+      "أهلا بيكم، أنا اسمي السيد ومسؤول عن تحليل البيانات",
+      "النهاردة هنراجع أرقام الربع الأخير",
+      "عندنا مشكلة في التسليم الأسبوع الجاي"
+    ];
+    state.speak = false; // ما نشتغلش صوت في الاختبار
+    for(const s of samples){
+      const t0 = performance.now();
+      const en = await translate(s, "ar", "en");
+      const url = ttsUrl(chunkText(en || "hello")[0], "en");
+      const tts = await new Promise((resolve) => {
+        const a = new Audio();
+        try{ a.referrerPolicy = "no-referrer"; }catch(e){}
+        a.preload = "metadata";
+        const to = setTimeout(() => resolve({ok:false, reason:"timeout"}), 12000);
+        a.addEventListener("loadedmetadata", () => { clearTimeout(to); resolve({ok:true, duration: Math.round(a.duration*10)/10}); }, {once:true});
+        a.addEventListener("error", () => { clearTimeout(to); resolve({ok:false, reason:"error"}); }, {once:true});
+        a.src = url;
+      });
+      const row = {ar: s, en: en, ms: Math.round(performance.now() - t0), tts: tts};
+      results.push(row);
+      addLog(s, en || "(فشلت)", "");
+    }
+    // اتجاه عكسي
+    const back = await translate("Thanks everyone, let us start with the quarterly numbers.", "en", "ar");
+    results.push({reverse_en: "Thanks everyone, let us start with the quarterly numbers.", reverse_ar: back});
+
+    // محاكاة حدث تعرّف كلام حقيقي على نفس المسار
+    const fakeEvent = { resultIndex: 0, results: Object.assign([], {length:1}) };
+    fakeEvent.results[0] = Object.assign([{transcript:"شكرا ليكم على الوقت، هبعت الملفات بكرة"}], {isFinal:true, length:1});
+    const before = el.log.children.length;
+    let handled = false;
+    const origHandle = handleFinal;
+    // استدعاء المعالج مباشرة كما يستدعيه المتصفح
+    await (async () => {
+      const txt = fakeEvent.results[0][0].transcript;
+      await handleFinal(txt);
+      handled = el.log.children.length > before;
+    })();
+    results.push({mock_recognition_handled: handled});
+    results.push({sink_supported: ("setSinkId" in HTMLMediaElement.prototype)});
+    box.textContent = JSON.stringify(results, null, 2);
+    window.__SELFTEST_DONE = true;
+    setStatus("الاختبار الذاتي خلص");
+  }
+})();
+</script>
+</body>
+</html>
