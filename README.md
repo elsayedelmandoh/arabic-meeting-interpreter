@@ -8,3 +8,9 @@ Live meeting interpreter in both directions, free and with no account:
 Single HTML file. Open it in Chrome or Edge: https://elsayedelmandoh.github.io/arabic-meeting-interpreter/
 
 Setup guide in Arabic: `docs/instructions-ar.pdf`
+
+## Author
+
+developed by
+
+* elsayed elmandoh - nlp/llm engineer - [elsayedelmandoh.github.io](https://elsayedelmandoh.github.io/)
