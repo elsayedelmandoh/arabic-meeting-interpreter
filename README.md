@@ -1,5 +1,7 @@
 # arabic-meeting-interpreter
 
+**Live demo:** https://elsayedelmandoh-arabic-meeting-interpreter.static.hf.space
+
 Live meeting interpreter in both directions, free and with no account:
 
 - **Arabic → English**: your microphone → English voice into the meeting (virtual cable).
